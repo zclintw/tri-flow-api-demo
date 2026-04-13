@@ -16,11 +16,13 @@ type Result struct {
 
 func RunQuery(ctx context.Context, delay time.Duration) (*Result, error) {
 	start := time.Now()
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
 	select {
-	case <-time.After(delay):
+	case <-timer.C:
 		return &Result{
 			QueryID:    uuid.NewString(),
-			Data:       fmt.Sprintf("result-for-%s", delay),
+			Data:       fmt.Sprintf("result-for-%v", delay),
 			DurationMS: time.Since(start).Milliseconds(),
 		}, nil
 	case <-ctx.Done():

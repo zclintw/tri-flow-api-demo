@@ -22,6 +22,9 @@ func TestRunQuery_ReturnsResultAfterDelay(t *testing.T) {
 	if res.DurationMS < 50 {
 		t.Fatalf("DurationMS too small: %d", res.DurationMS)
 	}
+	if res.Data != "result-for-50ms" {
+		t.Fatalf("unexpected Data: %s", res.Data)
+	}
 }
 
 func TestRunQuery_CancelsOnContextDone(t *testing.T) {
