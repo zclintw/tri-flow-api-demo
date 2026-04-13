@@ -43,3 +43,56 @@ func TestCallbackSink_ReceiveAndList(t *testing.T) {
 		t.Fatalf("bad body: %v", list[0]["body"])
 	}
 }
+
+func TestCallbackSink_NonJSONBody(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	cs := store.NewCallbackStore()
+	RegisterCallbackSink(r, cs)
+
+	req := httptest.NewRequest(http.MethodPost, "/api/callback-sink",
+		strings.NewReader(`not json`))
+	req.Header.Set("Content-Type", "text/plain")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("want 200, got %d", w.Code)
+	}
+
+	list := cs.List()
+	if len(list) != 1 {
+		t.Fatalf("want 1 record, got %d", len(list))
+	}
+	if list[0].Body["_raw"] != "not json" {
+		t.Fatalf("expected _raw, got %v", list[0].Body)
+	}
+}
+
+func TestCallbackSink_LogsNewestFirst(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	cs := store.NewCallbackStore()
+	RegisterCallbackSink(r, cs)
+
+	for _, v := range []string{"first", "second"} {
+		req := httptest.NewRequest(http.MethodPost, "/api/callback-sink",
+			strings.NewReader(`{"order":"`+v+`"}`))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+	}
+
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/callback-sink/logs", nil))
+	var list []map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &list); err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 2 {
+		t.Fatalf("want 2, got %d", len(list))
+	}
+	body := list[0]["body"].(map[string]any)
+	if body["order"] != "second" {
+		t.Fatalf("newest should be first, got %v", body["order"])
+	}
+}
