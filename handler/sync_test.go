@@ -31,7 +31,7 @@ func TestSync_ReturnsResult(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if body["query_id"] == "" {
+	if body["query_id"] == nil {
 		t.Fatal("no query_id")
 	}
 }
@@ -70,5 +70,25 @@ func TestSync_ClientCancel(t *testing.T) {
 	r.ServeHTTP(w, req)
 	if time.Since(start) > time.Second {
 		t.Fatalf("did not cancel promptly")
+	}
+}
+
+func TestSync_MissingDelay(t *testing.T) {
+	r := newTestRouter()
+	req := httptest.NewRequest(http.MethodGet, "/api/sync", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != 400 {
+		t.Fatalf("want 400, got %d", w.Code)
+	}
+}
+
+func TestSync_ZeroDelay(t *testing.T) {
+	r := newTestRouter()
+	req := httptest.NewRequest(http.MethodGet, "/api/sync?delay=0s", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("want 200, got %d", w.Code)
 	}
 }
