@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"os"
 	"os/signal"
 	"syscall"
 	"time"
@@ -29,8 +30,13 @@ func main() {
 	handler.RegisterSSE(r)
 	handler.RegisterCallbackSink(r, callbacks)
 
+	addr := config.DefaultAddr
+	if p := os.Getenv("PORT"); p != "" {
+		addr = ":" + p
+	}
+
 	srv := &http.Server{
-		Addr:         config.DefaultAddr,
+		Addr:         addr,
 		Handler:      r,
 		ReadTimeout:  config.ServerReadTimeout,
 		WriteTimeout: config.ServerWriteTimeout,
