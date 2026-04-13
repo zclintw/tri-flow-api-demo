@@ -43,8 +43,11 @@ func TestAsyncCallback_PostsToCallbackURL(t *testing.T) {
 
 	select {
 	case body := <-received:
-		if body["query_id"] == nil {
-			t.Fatal("callback body missing query_id")
+		if body["job_id"] == nil {
+			t.Fatal("callback body missing job_id")
+		}
+		if body["result"] == nil {
+			t.Fatal("callback body missing result")
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("callback never received")
@@ -59,6 +62,22 @@ func TestAsyncCallback_BadURL(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodPost, "/api/async/callback",
 		strings.NewReader(`{"delay":"10ms","callback_url":"not-a-url"}`))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != 400 {
+		t.Fatalf("want 400, got %d", w.Code)
+	}
+}
+
+func TestAsyncCallback_FTPSchemeRejected(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	js := store.NewJobStore()
+	RegisterAsyncCallback(r, js, context.Background())
+
+	req := httptest.NewRequest(http.MethodPost, "/api/async/callback",
+		strings.NewReader(`{"delay":"10ms","callback_url":"ftp://example.com"}`))
 	req.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)

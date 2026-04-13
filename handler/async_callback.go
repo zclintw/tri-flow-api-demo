@@ -53,9 +53,19 @@ func runCallbackJob(rootCtx context.Context, js *store.JobStore, jobID string, d
 	}
 	js.MarkDone(jobID, res)
 
-	body, _ := json.Marshal(res)
-	client := &http.Client{Timeout: config.CallbackTimeout}
-	postReq, err := http.NewRequestWithContext(rootCtx, http.MethodPost, callbackURL, bytes.NewReader(body))
+	callbackPayload := map[string]any{
+		"job_id": jobID,
+		"result": res,
+	}
+	body, err := json.Marshal(callbackPayload)
+	if err != nil {
+		log.Printf("callback marshal failed: %v", err)
+		return
+	}
+	callbackCtx, callbackCancel := context.WithTimeout(rootCtx, config.CallbackTimeout)
+	defer callbackCancel()
+	client := &http.Client{}
+	postReq, err := http.NewRequestWithContext(callbackCtx, http.MethodPost, callbackURL, bytes.NewReader(body))
 	if err != nil {
 		log.Printf("callback build req failed: %v", err)
 		return
