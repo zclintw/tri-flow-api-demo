@@ -25,10 +25,10 @@ func TestSSE_StreamsProgressAndResult(t *testing.T) {
 		t.Fatalf("bad content-type: %s", ct)
 	}
 	body := w.Body.String()
-	if !strings.Contains(body, "event:progress") {
+	if !strings.Contains(body, "event: progress") {
 		t.Fatalf("no progress event: %s", body)
 	}
-	if !strings.Contains(body, "event:result") {
+	if !strings.Contains(body, "event: result") {
 		t.Fatalf("no result event: %s", body)
 	}
 }
