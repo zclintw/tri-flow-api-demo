@@ -39,7 +39,7 @@ func RegisterAsyncPoll(r *gin.Engine, js *store.JobStore, rootCtx context.Contex
 			c.JSON(http.StatusNotFound, gin.H{"error": "job not found"})
 			return
 		}
-		c.JSON(http.StatusOK, job)
+		c.JSON(http.StatusOK, job.Snapshot())
 	})
 }
 

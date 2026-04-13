@@ -73,3 +73,17 @@ func (s *JobStore) MarkFailed(id, errMsg string) {
 		j.mu.Unlock()
 	}
 }
+
+// Snapshot 回傳 Job 當前狀態的值複本，持鎖確保讀取一致性。
+func (j *Job) Snapshot() Job {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	return Job{
+		ID:         j.ID,
+		Status:     j.Status,
+		Result:     j.Result,
+		Error:      j.Error,
+		CreatedAt:  j.CreatedAt,
+		FinishedAt: j.FinishedAt,
+	}
+}
