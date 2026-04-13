@@ -33,7 +33,7 @@ func main() {
 		Addr:         config.DefaultAddr,
 		Handler:      r,
 		ReadTimeout:  config.ServerReadTimeout,
-		WriteTimeout: time.Duration(config.ServerWriteTimeout),
+		WriteTimeout: config.ServerWriteTimeout,
 		IdleTimeout:  config.ServerIdleTimeout,
 	}
 
