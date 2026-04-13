@@ -17,12 +17,13 @@ const (
 )
 
 type Job struct {
+	mu         sync.Mutex      `json:"-"`
 	ID         string          `json:"id"`
 	Status     JobStatus       `json:"status"`
 	Result     *service.Result `json:"result,omitempty"`
 	Error      string          `json:"error,omitempty"`
 	CreatedAt  time.Time       `json:"created_at"`
-	FinishedAt time.Time       `json:"finished_at,omitempty"`
+	FinishedAt *time.Time      `json:"finished_at,omitempty"`
 }
 
 type JobStore struct {
@@ -53,16 +54,22 @@ func (s *JobStore) Get(id string) (*Job, bool) {
 
 func (s *JobStore) MarkDone(id string, res *service.Result) {
 	if j, ok := s.Get(id); ok {
+		now := time.Now()
+		j.mu.Lock()
 		j.Status = JobDone
 		j.Result = res
-		j.FinishedAt = time.Now()
+		j.FinishedAt = &now
+		j.mu.Unlock()
 	}
 }
 
 func (s *JobStore) MarkFailed(id, errMsg string) {
 	if j, ok := s.Get(id); ok {
+		now := time.Now()
+		j.mu.Lock()
 		j.Status = JobFailed
 		j.Error = errMsg
-		j.FinishedAt = time.Now()
+		j.FinishedAt = &now
+		j.mu.Unlock()
 	}
 }

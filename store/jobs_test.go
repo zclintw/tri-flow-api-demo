@@ -2,7 +2,6 @@ package store
 
 import (
 	"testing"
-	"time"
 
 	"github.com/zc/tri-flow-api-demo/service"
 )
@@ -36,7 +35,7 @@ func TestJobStore_MarkDone(t *testing.T) {
 	if got.Result == nil || got.Result.QueryID != "q1" {
 		t.Fatal("result missing")
 	}
-	if got.FinishedAt.IsZero() {
+	if got.FinishedAt == nil {
 		t.Fatal("FinishedAt not set")
 	}
 }
@@ -73,5 +72,4 @@ func TestJobStore_Concurrent(t *testing.T) {
 	for i := 0; i < 100; i++ {
 		<-done
 	}
-	_ = time.Now()
 }
