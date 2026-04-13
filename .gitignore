@@ -3,3 +3,9 @@
 .env
 .idea/
 .vscode/
+vendor/
+*.test
+bin/
+coverage.out
+*.coverprofile
+*.log
