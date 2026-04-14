@@ -1,6 +1,7 @@
 package store
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/zc/tri-flow-api-demo/service"
@@ -72,4 +73,17 @@ func TestJobStore_Concurrent(t *testing.T) {
 	for i := 0; i < 100; i++ {
 		<-done
 	}
+}
+
+func TestJobStore_Snapshot(t *testing.T) {
+	s := NewJobStore()
+	j := s.Create()
+	snap := j.Snapshot()
+	if snap.ID != j.ID {
+		t.Fatalf("ID mismatch: %s vs %s", snap.ID, j.ID)
+	}
+	if snap.Status != JobPending {
+		t.Fatalf("expected pending, got %s", snap.Status)
+	}
+	_ = sync.Mutex{} // mu 欄位為零值 sync.Mutex 是正確的，僅驗證 ID 和 Status
 }
